@@ -32,12 +32,20 @@ type regressionRPC struct {
 	sendErr    string
 	receipt    any
 	nonceHex   string
+	codeHex    string
+	batchSizes []int
 }
 
 func (f *regressionRPC) methods() []string {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	return append([]string(nil), f.calls...)
+}
+
+func (f *regressionRPC) batches() []int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return append([]int(nil), f.batchSizes...)
 }
 
 func (f *regressionRPC) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -76,6 +84,11 @@ func (f *regressionRPC) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			if result == "" {
 				result = "0x0"
 			}
+		case "eth_getCode":
+			result = f.codeHex
+			if result == "" {
+				result = "0x"
+			}
 		case "eth_sendRawTransaction":
 			if f.sendErr != "" {
 				return map[string]any{"jsonrpc": "2.0", "id": req.ID, "error": map[string]any{"code": -32000, "message": f.sendErr}}
@@ -94,6 +107,9 @@ func (f *regressionRPC) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
 		}
+		f.mu.Lock()
+		f.batchSizes = append(f.batchSizes, len(reqs))
+		f.mu.Unlock()
 		replies := make([]map[string]any, 0, len(reqs))
 		for _, req := range reqs {
 			replies = append(replies, one(req))
@@ -345,5 +361,42 @@ func TestRecoverPendingChecksReceiptBeforeRebroadcast(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestDelegationStateHonorsRPCBatchLimit(t *testing.T) {
+	fake := &regressionRPC{codeHex: "0x6000", nonceHex: "0x1"}
+	server := httptest.NewServer(fake)
+	defer server.Close()
+	chain := NewChain([]string{server.URL}, mainnetChainID)
+	seats := make([]*Seat, 12)
+	for i := range seats {
+		seats[i] = &Seat{Address: common.BigToAddress(big.NewInt(int64(i + 1)))}
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	codes, nonces, err := chain.delegationState(ctx, seats, true, nil)
+	if err != nil {
+		t.Fatalf("delegationState: %v", err)
+	}
+	if len(codes) != len(seats) || len(nonces) != len(seats) {
+		t.Fatalf("returned lengths codes=%d nonces=%d", len(codes), len(nonces))
+	}
+	batches := fake.batches()
+	if len(batches) == 0 {
+		t.Fatal("no batch RPC observed")
+	}
+	for _, n := range batches {
+		if n > 10 {
+			t.Fatalf("RPC batch size %d exceeds the public limit of 10: %v", n, batches)
+		}
+	}
+	if batches[0] != 10 {
+		t.Fatalf("with nonces expected 5 seats per batch => 10 RPC requests, got %v", batches)
+	}
+	for i := range seats {
+		if codes[i] == nil || nonces[i] == nil {
+			t.Fatalf("seat %d missing RPC result", i)
+		}
 	}
 }
