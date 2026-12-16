@@ -31,6 +31,7 @@ function BuildMonitor([string]$goos, [string]$goarch, [string]$name, [string]$ld
 }
 
 Build 'windows' 'amd64' 'TangBot.exe' '-s -w -H=windowsgui'
+Build 'windows' 'amd64' 'TangBot-cli.exe' '-s -w'
 Build 'darwin' 'amd64' 'TangBot-mac-amd64' '-s -w'
 Build 'darwin' 'arm64' 'TangBot-mac-arm64' '-s -w'
 Build 'linux' 'amd64' 'tangbot-linux-amd64' '-s -w'

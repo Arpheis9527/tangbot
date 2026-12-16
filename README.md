@@ -12,6 +12,7 @@
 
 - GitHub Releases：<https://github.com/Arpheis9527/tangbot/releases/latest>
 - 主程序产物：`TangBot.exe`（Windows）、`TangBot-mac-amd64` / `TangBot-mac-arm64`（macOS Intel / Apple 芯片）、`tangbot-linux-amd64`（服务器）、`TangBot-v0.2.2-android.apk`（安卓）。
+- Windows 命令行修复程序：`TangBot-cli.exe`（控制台子系统；和 GUI 共用同一份源码、同一版本号）。
 - 安全监控产物：`TangBotMonitor.exe`、`TangBotMonitor-mac-amd64` / `TangBotMonitor-mac-arm64`、`tangbot-monitor-linux-amd64`；配置见 [monitor/README.md](monitor/README.md)。
 
 ## 硬规则（写在代码里，不是提示）
@@ -63,6 +64,7 @@
 - 账号组之间可转移队员账号（只移动本机密钥文件；链上名册、7702 委托、账户资产留在原地址）。
 - 链上：EIP-7702 委托 / 取消委托、Squad 合约部署与可信字节码校验、批量入场、归集。
 - 交易兜底：待确认交易的检查/重发、加速、撤回、撤回并重新部署；`-fix-pending`、`-force-deploy`；忙碌状态自动复位。
+- Windows 另提供控制台修复程序 `TangBot-cli.exe`，可用 `-fix-pending`、`-force-deploy`、`-remove-seats`、改密/校验口令等需要看终端输出的命令；GUI 程序 `TangBot.exe` 不带控制台窗口。
 - 安全：删号前检查代币与 gas 余额；绑定检查只提示不代绑；`game.json` 未填齐拒绝一切游戏写操作。
 - 安全监控（独立进程）：只读监控 FT 转出和 DAI gas 异常减少，DeBox 仅私聊 / Telegram 推送。
 - 界面：内嵌 Web 控制台（默认只监听本机），Windows 桌面窗口 / 浏览器模式 / 服务器模式。
@@ -75,6 +77,8 @@
 ```powershell
 # Windows 桌面端
 go build -trimpath -ldflags "-s -w -H=windowsgui" -o TangBot.exe .
+# Windows 命令行修复程序（不加 -H=windowsgui，终端能看到输出）
+go build -trimpath -ldflags "-s -w" -o TangBot-cli.exe .
 # macOS Intel / ARM
 GOOS=darwin GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o TangBot-mac-amd64 .
 GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags "-s -w" -o TangBot-mac-arm64 .
@@ -82,7 +86,7 @@ GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags "-s -w" -o TangBot-mac-arm6
 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o tangbot-linux-amd64 .
 ```
 
-或直接跑 `tools/build_all_targets.ps1` 一次出四个主程序 + 四个监控程序（输出到 `dist/`）。
+或直接跑 `tools/build_all_targets.ps1` 一次出四个主程序 + 一个 Windows 命令行版本 + 四个监控程序（输出到 `dist/`）。
 
 ### 安卓
 
