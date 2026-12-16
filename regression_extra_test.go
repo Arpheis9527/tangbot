@@ -30,6 +30,8 @@ type regressionRPC struct {
 	gasPrice   string
 	callResult string
 	sendErr    string
+	receipt    any
+	nonceHex   string
 }
 
 func (f *regressionRPC) methods() []string {
@@ -67,6 +69,13 @@ func (f *regressionRPC) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			}
 		case "eth_gasPrice":
 			result = f.gasPrice
+		case "eth_getTransactionReceipt":
+			result = f.receipt
+		case "eth_getTransactionCount":
+			result = f.nonceHex
+			if result == "" {
+				result = "0x0"
+			}
 		case "eth_sendRawTransaction":
 			if f.sendErr != "" {
 				return map[string]any{"jsonrpc": "2.0", "id": req.ID, "error": map[string]any{"code": -32000, "message": f.sendErr}}
@@ -253,5 +262,88 @@ func TestBroadcastFailureReleasesPending(t *testing.T) {
 	}
 	if p == nil || !p.Resolved || p.Outcome != "broadcast-failed" {
 		t.Fatalf("broadcast failure must release the pending journal: %+v", p)
+	}
+}
+
+func TestRecoverPendingChecksReceiptBeforeRebroadcast(t *testing.T) {
+	hash := common.HexToHash("0x" + strings.Repeat("ab", 32))
+	from := common.HexToAddress("0x00000000000000000000000000000000000000ee")
+	for _, tc := range []struct {
+		name           string
+		withReceipt    bool
+		confirmedNonce string
+		wantErr        string
+		wantOutcome    string
+	}{
+		{name: "receipt confirms", withReceipt: true, confirmedNonce: "0x5", wantOutcome: "confirmed"},
+		{name: "nonce consumed", withReceipt: false, confirmedNonce: "0x6", wantErr: "nonce 已被其他交易消费", wantOutcome: "nonce-consumed"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			journalDir := filepath.Join(t.TempDir(), "pending")
+			if err := os.MkdirAll(journalDir, 0o700); err != nil {
+				t.Fatal(err)
+			}
+			if err := protectDirectory(journalDir, true); err != nil {
+				t.Fatal(err)
+			}
+			journalPath := filepath.Join(journalDir, "keys.json.pending.json")
+			p := PendingTransaction{
+				ChainID: mainnetChainID,
+				Hash:    hash,
+				From:    from,
+				Nonce:   5,
+				Created: time.Now(),
+			}
+			data, err := json.MarshalIndent(p, "", "  ")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := atomicPrivateWrite(journalPath, data); err != nil {
+				t.Fatal(err)
+			}
+			fake := &regressionRPC{nonceHex: tc.confirmedNonce}
+			if tc.withReceipt {
+				fake.receipt = map[string]any{
+					"transactionHash":   hash.Hex(),
+					"transactionIndex":  "0x0",
+					"blockHash":         "0x" + strings.Repeat("00", 32),
+					"blockNumber":       "0x1",
+					"gasUsed":           "0x5208",
+					"cumulativeGasUsed": "0x5208",
+					"effectiveGasPrice": "0x2cb417800",
+					"contractAddress":   nil,
+					"logs":              []any{},
+					"logsBloom":         "0x" + strings.Repeat("00", 256),
+					"status":            "0x1",
+					"type":              "0x0",
+				}
+			}
+			server := httptest.NewServer(fake)
+			defer server.Close()
+			chain := NewChain([]string{server.URL}, mainnetChainID)
+			chain.journalPath = journalPath
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			err = chain.RecoverPending(ctx)
+			if tc.wantErr == "" {
+				if err != nil {
+					t.Fatalf("RecoverPending: %v", err)
+				}
+			} else if err == nil || !strings.Contains(err.Error(), tc.wantErr) {
+				t.Fatalf("RecoverPending error=%v, want %q", err, tc.wantErr)
+			}
+			got, err := chain.pending()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got == nil || !got.Resolved || got.Outcome != tc.wantOutcome {
+				t.Fatalf("pending after recovery=%+v", got)
+			}
+			for _, m := range fake.methods() {
+				if m == "eth_sendRawTransaction" {
+					t.Fatal("confirmed or consumed nonce must not rebroadcast the pending transaction")
+				}
+			}
+		})
 	}
 }
