@@ -6,12 +6,12 @@
 
 > **服务器面板是独立程序**：远程服务器管理与部署不在本地 TangBot 内，见 [tangbot-serverpanel](https://github.com/Arpheis9527/tangbot-serverpanel)。本地版只保留本地“开始/设置”功能。
 
-当前版本：**v0.2.2**（服务器面板保持独立；新增账号组转移、修复批量删除界面、补充只读安全监控）。
+当前版本：**v0.2.3**（修复广播失败后待确认记录不释放的问题；Windows 命令行修复程序纳入构建；补齐多项历史回归测试）。
 
 ## 下载
 
 - GitHub Releases：<https://github.com/Arpheis9527/tangbot/releases/latest>
-- 主程序产物：`TangBot.exe`（Windows）、`TangBot-mac-amd64` / `TangBot-mac-arm64`（macOS Intel / Apple 芯片）、`tangbot-linux-amd64`（服务器）、`TangBot-v0.2.2-android.apk`（安卓）。
+- 主程序产物：`TangBot.exe`（Windows）、`TangBot-cli.exe`（Windows 命令行修复程序）、`TangBot-mac-amd64` / `TangBot-mac-arm64`（macOS Intel / Apple 芯片）、`tangbot-linux-amd64`（服务器）、`TangBot-v0.2.3-android.apk`（安卓）。
 - Windows 命令行修复程序：`TangBot-cli.exe`（控制台子系统；和 GUI 共用同一份源码、同一版本号）。
 - 安全监控产物：`TangBotMonitor.exe`、`TangBotMonitor-mac-amd64` / `TangBotMonitor-mac-arm64`、`tangbot-monitor-linux-amd64`；配置见 [monitor/README.md](monitor/README.md)。
 
@@ -63,7 +63,7 @@
 - 账号：主号/子号导入、助记词派生、多账号组隔离、keystore 加密、改密/备份/恢复。
 - 账号组之间可转移队员账号（只移动本机密钥文件；链上名册、7702 委托、账户资产留在原地址）。
 - 链上：EIP-7702 委托 / 取消委托、Squad 合约部署与可信字节码校验、批量入场、归集。
-- 交易兜底：待确认交易的检查/重发、加速、撤回、撤回并重新部署；`-fix-pending`、`-force-deploy`；忙碌状态自动复位。
+- 交易兜底：待确认交易的检查/重发、加速、撤回、撤回并重新部署；广播失败立即释放待确认记录，不再永久拦截后续交易；`-fix-pending`、`-force-deploy`；忙碌状态自动复位。
 - Windows 另提供控制台修复程序 `TangBot-cli.exe`，可用 `-fix-pending`、`-force-deploy`、`-remove-seats`、改密/校验口令等需要看终端输出的命令；GUI 程序 `TangBot.exe` 不带控制台窗口。
 - 安全：删号前检查代币与 gas 余额；绑定检查只提示不代绑；`game.json` 未填齐拒绝一切游戏写操作。
 - 安全监控（独立进程）：只读监控 FT 转出和 DAI gas 异常减少，DeBox 仅私聊 / Telegram 推送。

@@ -1,35 +1,31 @@
 {
-  "versionCode": 103,
-  "versionName": "0.2.2",
-  "notes": "TangBot v0.2.2（本地版）：账号组转移、批量删除界面修复、只读安全监控",
+  "versionCode": 104,
+  "versionName": "0.2.3",
+  "notes": "TangBot v0.2.3（本地版）：修复广播失败后待确认记录未释放；Windows CLI 纳入构建；补齐历史回归测试",
   "changes": [
     {
-      "kind": "新增",
-      "text": "账号设置支持把选中的队员账号转移到别的账号组；只移动本机密钥文件，链上名册、7702 委托和资产留在原地址。"
-    },
-    {
-      "kind": "新增",
-      "text": "移植 DreamBot 只读安全监控 TangBotMonitor：监控 FT 异常转出和 DAI gas 异常减少；DeBox 只走私聊，Telegram 可选；FT 地址未公布时可留空。"
-    },
-    {
       "kind": "修复",
-      "text": "修复批量删除本机账号界面：删除选中按钮现在会打开账号选择框，支持全选/清空、确认、密码输入和余额跳过提示。"
+      "text": "交易广播失败后立即把待确认 journal 标记为 broadcast-failed，解除对下一笔交易的拦截（对齐 DreamBot v1.0.9）。"
+    },
+    {
+      "kind": "新增",
+      "text": "Windows 控制台修复程序 TangBot-cli.exe 正式纳入构建和发布；与 GUI 同源码、同版本，用于终端修复/改密/删号等命令。"
+    },
+    {
+      "kind": "其他",
+      "text": "补充历史回归测试：主号未绑定只提示、gas 价 floor/cap、单笔 gas 上限、静态资源 no-store、广播失败释放待确认记录。"
     },
     {
       "kind": "注意",
-      "text": "服务器面板仍是独立程序 tangbot-serverpanel；本次发布不含面板代码。"
-    },
-    {
-      "kind": "注意",
-      "text": "安全监控是独立进程，需单独准备 config.json、配置推送环境变量并运行；构建/部署见 TangBotMonitor-README.md。"
+      "text": "服务器面板与只读安全监控仍是独立程序；游戏合约槽位仍留空。"
     }
   ],
   "intel": {
-    "url": "https://github.com/Arpheis9527/tangbot/releases/download/v0.2.2/TangBot-mac-amd64",
-    "sha256": "920ecf83c4bf9347217c48d7cb84627093d79368720c0b49bba41680f928d3aa"
+    "url": "https://github.com/Arpheis9527/tangbot/releases/download/v0.2.3/TangBot-mac-amd64",
+    "sha256": "1cc479adae1a0ee66961e7cdffdde14b00f1b40e60d02d3dfd2af108585ea6bd"
   },
   "arm": {
-    "url": "https://github.com/Arpheis9527/tangbot/releases/download/v0.2.2/TangBot-mac-arm64",
-    "sha256": "f70adf32e2ba32b7075633293bede299d50e51a5bc043c870dede0bf26ca9157"
+    "url": "https://github.com/Arpheis9527/tangbot/releases/download/v0.2.3/TangBot-mac-arm64",
+    "sha256": "eff855b4f3528b5a7fdefc16b501a9a45d6d104e52f1e2376ae726b00adfc17c"
   }
 }
