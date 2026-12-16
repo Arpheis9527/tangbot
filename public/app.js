@@ -547,7 +547,7 @@ function actionSelection(play = false) {
   return rows.map((r) => r.who);
 }
 
-let tab = INITIAL_TAB === "setup" || INITIAL_TAB === "play"
+let tab = INITIAL_TAB === "setup" || INITIAL_TAB === "play" || INITIAL_TAB === "server"
   ? INITIAL_TAB
   : (localStorage.getItem("squad.tab") || "play");
 
@@ -589,7 +589,9 @@ function showTab(which) {
   localStorage.setItem("squad.tab", which);
   $("tab-play").hidden = which !== "play";
   $("tab-setup").hidden = which !== "setup";
+  $("tab-server").hidden = which !== "server";
   if (which === "setup") loadMentors();
+  if (which === "server" && typeof window.spRefresh === "function") window.spRefresh();
   document
     .querySelectorAll(".tab")
     .forEach((b) => b.classList.toggle("on", b.dataset.tab === which));
@@ -666,8 +668,8 @@ function render() {
   put("net", V.net || "··", "chip " + (V.net ? "ok" : ""));
   put(
     "lockState",
-    locked ? "锁定" : "已解锁",
-    "chip " + (locked ? "no" : "ok"),
+    !V.hasVault ? "未导入" : locked ? "锁定" : "已解锁",
+    "chip " + (!V.hasVault ? "" : locked ? "no" : "ok"),
   );
   put("block", V.block ? V.block.toLocaleString("en-US") : "··", "chip");
   put("busy", V.busy || "空闲", "chip " + (V.busy ? "warn" : ""));
@@ -2262,7 +2264,12 @@ async function tick() {
       return;
     }
     setLockMode(false);
-    if (V && !V.hasVault) { loadGroups(); showTab("setup"); return; }
+    if (V && !V.hasVault) {
+      loadGroups();
+      if (tab !== "server") showTab("setup");
+      put("lockState", "未导入", "chip");
+      return;
+    }
     if (acting) { renderLog(); return; }
     render();
     loadGroups();
@@ -2281,7 +2288,7 @@ window.addEventListener("load", async () => {
   wireDerivation();
   showTab(tab);
   await tick();
-  if (V?.locked || !V?.hasVault) showTab("setup");
+  if ((V?.locked && V?.hasVault) || (!V?.hasVault && tab !== "server")) showTab("setup");
   async function poll() {
     if (!document.hidden) await tick();
     setTimeout(poll, acting || V?.busy || V?.batch?.running ? 1000 : 5000);

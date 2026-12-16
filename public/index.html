@@ -8,6 +8,7 @@
     <link rel="icon" type="image/png" href="./assets/brand/gate-32.png" />
     <link rel="stylesheet" href="app.css" />
     <link rel="stylesheet" href="theme.css" />
+    <link rel="stylesheet" href="serverpanel.css" />
   </head>
   <body class="booting">
     <div id="gameBanner" class="game-banner" role="status" aria-live="polite">
@@ -76,6 +77,7 @@
         <div class="tabs">
           <button class="tab on" data-tab="play">开始</button>
           <button class="tab" data-tab="setup">设置</button>
+          <button class="tab" data-tab="server">服务器</button>
         </div>
         <span id="systemIdentity" class="chip">本地系统</span>
         <span id="net" class="chip">··</span>
@@ -839,6 +841,228 @@
             </section>
           </div>
         </div>
+        <div id="tab-server" hidden>
+          <div class="sp-page">
+            <div id="spSetupView">
+              <section class="panel sp-panel">
+                <div class="sp-head">
+                  <div>
+                    <h2 class="sp-h2">服务器操作面板</h2>
+                    <p class="sp-lead">先完成设置并部署；以后打开会直接显示服务器列表和本地账号组列表。账号解锁密码只在本次校验时使用，不保存在本机。</p>
+                  </div>
+                </div>
+              </section>
+
+              <section class="panel sp-panel">
+                <h2 class="sp-h2">1. 服务器</h2>
+                <div id="spServerPickWrap" class="sp-field" hidden>
+                  <label for="spServerPick">已有服务器</label>
+                  <select id="spServerPick" class="sp-input"></select>
+                  <p class="sp-hint">保存了多台服务器时在这里选择；也可以点下面的“添加服务器”。</p>
+                </div>
+                <div id="spServerOnlyWrap" class="sp-existing" hidden>
+                  <span class="dim">服务器：</span><b id="spServerOnlyHost" class="sp-mono"></b>
+                  <button type="button" id="spAddServerOne" class="sp-link">＋ 添加服务器</button>
+                  <button type="button" id="spBackToExisting" class="sp-link" hidden>返回已有服务器</button>
+                </div>
+                <div id="spServerNewWrap">
+                  <label for="spServerHost">服务器 IP</label>
+                  <input id="spServerHost" class="sp-input" placeholder="例如 47.254.252.192" autocomplete="off" spellcheck="false" />
+                  <button type="button" id="spAliyunBtn" class="sp-link sp-aliyun">第一次使用？点这里创建你的第1台服务器。</button>
+                </div>
+                <div class="sp-grid">
+                  <div class="sp-field">
+                    <label for="spServerPassword">服务器密码（SSH）</label>
+                    <div class="sp-secret">
+                      <input id="spServerPassword" type="password" autocomplete="new-password" data-lpignore="true" spellcheck="false" />
+                      <button type="button" class="sp-eye" data-eye="spServerPassword" title="查看密码">👁</button>
+                    </div>
+                    <p class="sp-hint">首次安装本机公钥时使用；装好后用公钥登录。Alibaba Cloud 轻量应用服务器默认用户为 root。</p>
+                  </div>
+                  <div class="sp-field">
+                    <label class="sp-check sp-remember"><input type="checkbox" id="spRememberPassword" /> 记住服务器密码（仅保存在本机）</label>
+                    <p class="sp-hint">不勾选时只保留在当前这次运行内存里；账号解锁密码永远不保存在本机。</p>
+                  </div>
+                </div>
+                <details class="sp-advanced">
+                  <summary>高级</summary>
+                  <div class="sp-grid">
+                    <div class="sp-field">
+                      <label for="spServerUser">SSH 用户</label>
+                      <input id="spServerUser" class="sp-input" placeholder="root" autocomplete="off" />
+                    </div>
+                    <div class="sp-field">
+                      <label for="spDailyAt">每日自动开跑时间（UTC+8）</label>
+                      <input id="spDailyAt" class="sp-input" placeholder="01:00" autocomplete="off" />
+                    </div>
+                  </div>
+                </details>
+                <div class="sp-actions">
+                  <button type="button" id="spProbeBtn">检测连接</button>
+                  <span id="spProbeStatus" class="sp-dim"></span>
+                </div>
+                <pre id="spProbeOutput" class="sp-log" hidden></pre>
+              </section>
+
+              <section class="panel sp-panel">
+                <h2 class="sp-h2">2. 本机公钥</h2>
+                <div class="sp-path-row">
+                  <input id="spPublicKey" class="sp-input sp-mono" readonly placeholder="点击下面链接获取" spellcheck="false" />
+                  <button type="button" id="spCopyKeyBtn" class="sp-icon-btn" title="复制公钥">复制</button>
+                </div>
+                <div class="sp-inline">
+                  <button type="button" id="spGetKeyBtn" class="sp-link">不知道怎么获取？点这里获取。</button>
+                </div>
+                <p class="sp-hint" id="spKeyPath"></p>
+              </section>
+
+              <section class="panel sp-panel">
+                <h2 class="sp-h2">3. 账户组</h2>
+                <label for="spGroupsRoot">本地账户组路径</label>
+                <div class="sp-path-row">
+                  <input id="spGroupsRoot" class="sp-input sp-mono" spellcheck="false" autocomplete="off" />
+                  <button type="button" id="spLoadGroupsBtn">读取</button>
+                </div>
+                <div class="sp-group-picker">
+                  <button type="button" id="spGroupToggle" class="sp-dropdown-btn" aria-expanded="false">
+                    <span id="spGroupSummary">请选择账号组</span><span class="sp-caret">▾</span>
+                  </button>
+                  <div id="spGroupMenu" class="sp-dropdown-menu" hidden>
+                    <label class="sp-check sp-all"><input type="checkbox" id="spGroupAll" /> 全选</label>
+                    <div id="spGroupOptions" class="sp-group-options"></div>
+                    <div id="spGroupEmpty" class="sp-dim" hidden>这个路径下没有找到账号组</div>
+                  </div>
+                </div>
+                <div class="sp-inline sp-group-tools">
+                  <button type="button" id="spNewGroupBtn" class="sp-link">＋ 新建账号组</button>
+                  <button type="button" id="spImportGroupsBtn" class="sp-link" hidden>导入所选组到本机</button>
+                  <span id="spGroupsStatus" class="sp-dim"></span>
+                </div>
+                <div id="spNewGroupRow" class="sp-path-row" hidden>
+                  <input id="spNewGroupName" class="sp-input" placeholder="新账号组名称" autocomplete="off" />
+                  <button type="button" id="spNewGroupCreate">创建</button>
+                  <button type="button" id="spNewGroupCancel" class="sp-link">取消</button>
+                </div>
+                <p class="sp-hint">可多选，也可只选一个。主账号组会上传到服务器的 main 组，其他选中组保留原组名；未选中的现有服务器账号组会被移到 disabled-groups 停用，不会直接删除。</p>
+              </section>
+
+              <section class="panel sp-panel">
+                <h2 class="sp-h2">4. 账户解锁密码</h2>
+                <div class="sp-secret-row">
+                  <input id="spUnlockPassword" type="password" autocomplete="new-password" data-lpignore="true" spellcheck="false" placeholder="账号组的解锁密码" />
+                  <button type="button" class="sp-eye" data-eye="spUnlockPassword" title="查看密码">👁</button>
+                  <button type="button" id="spVerifyUnlockBtn">验证解锁密码</button>
+                  <button type="button" id="spUnlockResetBtn" class="sp-link" hidden>重新填写</button>
+                </div>
+                <p class="sp-hint">先验证能否解锁选中的账号组；验证通过后，部署时才会把该密码上传到服务器的独立文件 <code>/opt/tangbot/secrets/unlock.secret</code>（不在账号组目录），本机不保存。</p>
+                <div id="spUnlockStatus" class="sp-status" role="status"></div>
+              </section>
+
+              <section class="panel sp-panel">
+                <h2 class="sp-h2">5. 机器人自动推送</h2>
+                <button type="button" id="spBotGuideBtn" class="go sp-guide-btn">第一次使用，点击这里开始创建bot。</button>
+                <div class="sp-grid sp-bot-grid">
+                  <div class="sp-bot-col">
+                    <h3 class="sp-h3">DeBox</h3>
+                    <label for="spDeboxKey">App Key</label>
+                    <div class="sp-secret">
+                      <input id="spDeboxKey" type="password" autocomplete="off" data-lpignore="true" spellcheck="false" />
+                      <button type="button" class="sp-eye" data-eye="spDeboxKey" title="查看">👁</button>
+                    </div>
+                    <label for="spDeboxChat">接收私聊的用户 ID</label>
+                    <input id="spDeboxChat" class="sp-input" autocomplete="off" spellcheck="false" placeholder="接收消息的 DeBox 用户 ID" />
+                    <p class="sp-hint">DeBox 通知固定使用私聊（private），不会发送到群聊。</p>
+                  </div>
+                  <div class="sp-bot-col">
+                    <h3 class="sp-h3">Telegram</h3>
+                    <label for="spTgToken">Bot Token</label>
+                    <div class="sp-secret">
+                      <input id="spTgToken" type="password" autocomplete="off" data-lpignore="true" spellcheck="false" />
+                      <button type="button" class="sp-eye" data-eye="spTgToken" title="查看">👁</button>
+                    </div>
+                    <label for="spTgChat">Chat ID</label>
+                    <input id="spTgChat" class="sp-input" autocomplete="off" spellcheck="false" />
+                  </div>
+                </div>
+                <div class="sp-actions">
+                  <button type="button" id="spBotTestBtn">测试推送</button>
+                  <span id="spBotStatus" class="sp-dim"></span>
+                </div>
+                <p class="sp-hint">可以填 DeBox、Telegram 中的一个或两个；留空的那一侧不会启用。服务器会在每日任务开始、完成或失败时推送。</p>
+              </section>
+
+              <section class="panel sp-panel">
+                <h2 class="sp-h2">6. 结果保存与部署</h2>
+                <label for="spResultsDir">拉取服务器记录的结果时保存到</label>
+                <input id="spResultsDir" class="sp-input sp-mono" spellcheck="false" />
+                <p class="sp-hint" id="spDownloadsHint"></p>
+                <div class="sp-actions">
+                  <button type="button" id="spSaveBtn">保存设置</button>
+                  <button type="button" id="spDeployBtn" class="go">保存并部署</button>
+                  <button type="button" id="spCancelEditBtn" class="sp-link" hidden>返回服务器列表</button>
+                </div>
+                <div id="spDeployLogWrap" hidden>
+                  <label id="spDeployLogLabel">部署日志</label>
+                  <pre id="spDeployLog" class="sp-log"></pre>
+                </div>
+              </section>
+            </div>
+
+            <div id="spDashView" hidden>
+              <section class="panel sp-panel">
+                <div class="sp-head">
+                  <h2 class="sp-h2">服务器列表</h2>
+                  <button type="button" id="spAddServerBtn">＋ 添加服务器</button>
+                </div>
+                <div id="spDashServerPickWrap" class="sp-field" hidden>
+                  <label for="spDashServerPick">当前服务器</label>
+                  <select id="spDashServerPick" class="sp-input"></select>
+                </div>
+                <div id="spServerCards"></div>
+              </section>
+
+              <section class="panel sp-panel">
+                <div class="sp-head">
+                  <h2 class="sp-h2">本地账户组</h2>
+                  <button type="button" id="spDashRefreshGroups">刷新</button>
+                </div>
+                <div class="sp-path-row">
+                  <input id="spDashGroupsRoot" class="sp-input sp-mono" spellcheck="false" />
+                  <button type="button" id="spDashLoadGroups">读取</button>
+                </div>
+                <div id="spLocalGroups"></div>
+                <div class="sp-inline">
+                  <button type="button" id="spDashNewGroupBtn" class="sp-link">＋ 新建账号组</button>
+                </div>
+                <div id="spDashNewGroupRow" class="sp-path-row" hidden>
+                  <input id="spDashNewGroupName" class="sp-input" placeholder="新账号组名称" autocomplete="off" />
+                  <button type="button" id="spDashNewGroupCreate">创建</button>
+                  <button type="button" id="spDashNewGroupCancel" class="sp-link">取消</button>
+                </div>
+              </section>
+
+              <section class="panel sp-panel">
+                <h2 class="sp-h2">结果保存</h2>
+                <div class="sp-field">
+                  <label for="spDashResultsDir">拉取服务器结果时保存到</label>
+                  <div class="sp-path-row">
+                    <input id="spDashResultsDir" class="sp-input sp-mono" spellcheck="false" />
+                    <button type="button" id="spDashSaveResults">保存</button>
+                  </div>
+                  <p class="sp-hint" id="spDashDownloadsHint"></p>
+                </div>
+              </section>
+
+              <section class="panel sp-panel" id="spOutputPanel" hidden>
+                <div class="sp-head">
+                  <h2 class="sp-h2" id="spOutputTitle">操作输出</h2>
+                  <button type="button" id="spOutputClose" class="sp-link">收起</button>
+                </div>
+                <pre id="spOutput" class="sp-log"></pre>
+              </section>
+            </div>
+          </div>
+        </div>
       </div>
       <aside class="console" aria-label="执行日志">
         <div class="console-head">
@@ -928,5 +1152,6 @@
     <div id="appToast" class="app-toast" role="status" aria-live="polite" hidden></div>
     <div id="copyNotice" class="copy-notice" role="status" aria-live="polite" hidden></div>
     <script src="app.js"></script>
+    <script src="serverpanel.js"></script>
   </body>
 </html>

@@ -7,7 +7,9 @@
 ## 下载
 
 - GitHub Releases：<https://github.com/Arpheis9527/tangbot/releases/latest>
-- 产物：`TangBot.exe`（Windows）、`TangBot-mac-amd64` / `TangBot-mac-arm64`（macOS Intel / Apple 芯片）、`tangbot-linux-amd64`（服务器）、`TangBot-v0.1.0-android.apk`（安卓）。
+- 产物：`TangBot.exe`（Windows）、`TangBot-mac-amd64` / `TangBot-mac-arm64`（macOS Intel / Apple 芯片）、`tangbot-linux-amd64`（服务器）、`TangBot-v0.2.0-android.apk`（安卓）。
+- Windows 便携包：`TangBot-v0.2.0-windows.zip`，内含 `TangBot.exe` 与同目录的 `bot-guide.html`。
+- 机器人教程：`bot-guide.html`（也可以从程序内的“服务器”页直接打开）。
 
 ## 硬规则（写在代码里，不是提示）
 
@@ -60,6 +62,21 @@
 - 安全：删号前检查代币与 gas 余额；绑定检查只提示不代绑；`game.json` 未填齐拒绝一切游戏写操作。
 - 界面：内嵌 Web 控制台（默认只监听本机），Windows 桌面窗口 / 浏览器模式 / 服务器模式。
 - 安卓：可打包 APK（本地引擎 + WebView）。
+- 服务器操作面板：界面“服务器”页内配置服务器、选择/导入本地账号组，通过 SSH 部署带 systemd 限制和守护的 TangBot；支持 DeBox / Telegram 推送和拉取收益结果。
+
+## 服务器操作面板
+
+程序中的“服务器”页包含本地版本的全部功能，并增加：
+
+- 服务器列表、SSH 密码（可选“记住”，仅保存在本机）、本机部署公钥；服务器多于一台时用下拉选择，只有一台时不显示下拉。
+- 本地账号组路径读取、多选/全选、新建空组，以及把外部路径选中的组导入本机默认账号组目录。
+- 账号解锁口令用密码框隐藏、带小眼睛按钮。口令只在当前运行内存中校验，**不写入本机配置**；确认能解锁后才随部署上传，服务器端保存在 `/opt/tangbot/secrets/unlock.secret`，不再放在账号组目录。
+- 账号组上传：主账号组映射为服务器的 `main` 组，其余选中组保留组名；只运行本次选中的组，未选中的现有服务器账号组会移到 `/opt/tangbot/disabled-groups/<时间>/` 停用而不会直接删除。
+- 系统服务：自动安装/更新 Linux 程序、systemd 资源限制、2 分钟健康与内存守护；部署中途失败会尽量恢复原来的 TangBot 服务。
+- 机器人推送：可配置 DeBox 或 Telegram，一键测试。DeBox 通知固定使用私聊（`private`），不会发到群聊。DeBox 创建流程、Telegram 流程和可选的域名/反向代理说明在 `bot-guide.html`，也内嵌在程序中。
+- 拉取服务器记录的结果：默认保存到系统下载目录，也可以在界面里指定本机目录；同名文件不会覆盖。
+
+> 注意：服务器需要 Linux + systemd，并且登录用户要能使用 `systemctl`、写 `/opt` 和 `/etc/systemd/system`（通常为 root）。当前 SSH 连接不校验主机密钥指纹，只适合在自己的可信网络中使用；确认无误后再部署。账号解锁口令必须能同时解锁本次选中的账号组。
 
 ## 构建
 
