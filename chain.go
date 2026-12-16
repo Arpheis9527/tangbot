@@ -26,15 +26,15 @@ var (
 )
 
 type Chain struct {
-	mu          sync.Mutex
-	dialMu      sync.Mutex
-	sendMu      sync.Mutex
-	journalPath string
-	rpcs        []string
-	cur         int
-	c           *ethclient.Client
-	chainID     int64
-	gasPrice    *big.Int
+	mu            sync.Mutex
+	dialMu        sync.Mutex
+	sendMu        sync.Mutex
+	journalPath   string
+	rpcs          []string
+	cur           int
+	c             *ethclient.Client
+	chainID       int64
+	gasPrice      *big.Int
 	gasPriceFloor *big.Int
 }
 
@@ -314,7 +314,13 @@ func (c *Chain) Send(ctx context.Context, tx *types.Transaction) error {
 		return err
 	}
 	defer release()
-	return c.broadcast(ctx, tx)
+	if err := c.broadcast(ctx, tx); err != nil {
+		// 广播都失败的交易不可能上链，不能让它一直拦截后续交易；
+		// 打上失败标记后 cleared，用户可以重试。
+		_ = c.markPendingFailed("broadcast-failed")
+		return err
+	}
+	return nil
 }
 
 func (c *Chain) broadcast(ctx context.Context, tx *types.Transaction) error {
