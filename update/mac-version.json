@@ -1,27 +1,27 @@
 {
- "versionCode": 101,
- "versionName": "0.2.0",
- "notes": "TangBot v0.2.0",
- "changes": [
-  {
-   "kind": "功能",
-   "text": "新增服务器操作面板：在同一界面里配置服务器、选择本地账号组，通过 SSH 部署/更新带 systemd 资源限制和守护的 TangBot，并支持 DeBox/Telegram 推送与结果拉取。"
+  "versionCode": 102,
+  "versionName": "0.2.1",
+  "notes": "TangBot v0.2.1（本地版）",
+  "changes": [
+    {
+      "kind": "修复",
+      "text": "服务器操作面板拆分为独立程序（tangbot-serverpanel）；本地 TangBot 不再包含服务器页，界面恢复为本地“开始/设置”。"
+    },
+    {
+      "kind": "保留",
+      "text": "服务器模式保留 DeBox / Telegram 推送环境变量支持，远程服务通知仍可用。"
+    },
+    {
+      "kind": "注意",
+      "text": "服务器管理、部署、账号组上传和结果拉取请使用独立的 TangBot 服务器面板。"
+    }
+  ],
+  "intel": {
+    "url": "https://github.com/Arpheis9527/tangbot/releases/download/v0.2.1/TangBot-mac-amd64",
+    "sha256": "3a5ca04d8742f43524f88a5389e3560a37eb14bdd6cb9eee52f20fab833a1465"
   },
-  {
-   "kind": "安全",
-   "text": "账号解锁口令只在本机内存中校验，确认可解锁后才上传到服务器 /opt/tangbot/secrets/unlock.secret；不保存在本机配置，也不写进账号组目录。"
-  },
-  {
-   "kind": "教程",
-   "text": "内置 DeBox / Telegram 机器人创建教程（bot-guide.html 或程序“服务器”页按钮），并附上原始文档链接、可选域名与反向代理说明。"
+  "arm": {
+    "url": "https://github.com/Arpheis9527/tangbot/releases/download/v0.2.1/TangBot-mac-arm64",
+    "sha256": "0fbc7499c0c4b08fa1f2ef23f028a095b9e7eb481764e7a93e844fbacf6a4ad6"
   }
- ],
- "intel": {
-  "url": "https://github.com/Arpheis9527/tangbot/releases/download/v0.2.0/TangBot-mac-amd64",
-  "sha256": "7431e5cc01eb57258494f8419d458649fd41447aac04f16817a4d06cd58488f8"
- },
- "arm": {
-  "url": "https://github.com/Arpheis9527/tangbot/releases/download/v0.2.0/TangBot-mac-arm64",
-  "sha256": "c11b3692394bea2aa589299a46ac5375f423e384831c6d4e84d41428200d2aa3"
- }
 }

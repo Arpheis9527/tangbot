@@ -1,25 +1,21 @@
 {
- "versionCode": 101,
- "versionName": "0.2.0",
- "url": "https://github.com/Arpheis9527/tangbot/releases/download/v0.2.0/TangBot.exe",
- "sha256": "cdb6d4289045ee63b6a4ce2859cbcb3ffd9b786df96091165cb4f156dbac1810",
- "notes": "TangBot v0.2.0",
- "changes": [
-  {
-   "kind": "功能",
-   "text": "新增服务器操作面板：在同一界面里配置服务器、选择本地账号组，通过 SSH 部署/更新带 systemd 资源限制和守护的 TangBot，并支持 DeBox/Telegram 推送与结果拉取。"
-  },
-  {
-   "kind": "安全",
-   "text": "账号解锁口令只在本机内存中校验，确认可解锁后才上传到服务器 /opt/tangbot/secrets/unlock.secret；不保存在本机配置，也不写进账号组目录。"
-  },
-  {
-   "kind": "教程",
-   "text": "内置 DeBox / Telegram 机器人创建教程（bot-guide.html 或程序“服务器”页按钮），并附上原始文档链接、可选域名与反向代理说明。"
-  },
-  {
-   "kind": "注意",
-   "text": "部署时未选中的服务器账号组会被移到 disabled-groups 停用，不会直接删除；服务器需要 Linux + systemd 和可用的 root/特权 SSH 账号。"
-  }
- ]
+  "versionCode": 102,
+  "versionName": "0.2.1",
+  "url": "https://github.com/Arpheis9527/tangbot/releases/download/v0.2.1/TangBot.exe",
+  "sha256": "43b79c5f95fbdf73ee86650656be01ee41c9acf3089d4d0ae2ec6ece0dc8e929",
+  "notes": "TangBot v0.2.1（本地版）",
+  "changes": [
+    {
+      "kind": "修复",
+      "text": "服务器操作面板拆分为独立程序（tangbot-serverpanel）；本地 TangBot 不再包含服务器页，界面恢复为本地“开始/设置”。"
+    },
+    {
+      "kind": "保留",
+      "text": "服务器模式保留 DeBox / Telegram 推送环境变量支持，远程服务通知仍可用。"
+    },
+    {
+      "kind": "注意",
+      "text": "服务器管理、部署、账号组上传和结果拉取请使用独立的 TangBot 服务器面板。"
+    }
+  ]
 }

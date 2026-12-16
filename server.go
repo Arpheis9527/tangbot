@@ -135,22 +135,6 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/api/allgroups", s.guard(s.handleAllGroups, false))
 	mux.HandleFunc("/api/allgroups/start", s.guard(s.handleAllGroupsStart, true))
 	mux.HandleFunc("/api/allgroups/stop", s.guard(s.handleAllGroupsStop, true))
-	// 服务器操作面板（本地界面）
-	mux.HandleFunc("/api/serverpanel/state", s.guard(s.handleSPState, false))
-	mux.HandleFunc("/api/serverpanel/key", s.guard(s.handleSPKey, false))
-	mux.HandleFunc("/api/serverpanel/config", s.guard(s.handleSPConfigSave, true))
-	mux.HandleFunc("/api/serverpanel/groups", s.guard(s.handleSPGroups, false))
-	mux.HandleFunc("/api/serverpanel/groups/create", s.guard(s.handleSPGroupCreate, true))
-	mux.HandleFunc("/api/serverpanel/groups/import", s.guard(s.handleSPGroupImport, true))
-	mux.HandleFunc("/api/serverpanel/verify", s.guard(s.handleSPVerify, true))
-	mux.HandleFunc("/api/serverpanel/bot/test", s.guard(s.handleSPBotTest, true))
-	mux.HandleFunc("/api/serverpanel/deploy", s.guard(s.handleSPDeploy, true))
-	mux.HandleFunc("/api/serverpanel/probe", s.guard(s.handleSPProbe, true))
-	mux.HandleFunc("/api/serverpanel/status", s.guard(s.handleSPStatus, true))
-	mux.HandleFunc("/api/serverpanel/action", s.guard(s.handleSPAction, true))
-	mux.HandleFunc("/api/serverpanel/pull-results", s.guard(s.handleSPPullResults, true))
-	mux.HandleFunc("/api/serverpanel/open-url", s.guard(s.handleSPOpenURL, true))
-	mux.HandleFunc("/api/serverpanel/open-guide", s.guard(s.handleSPOpenGuide, true))
 	mux.Handle("/", uiHandler())
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
@@ -429,6 +413,7 @@ func (s *Server) handleLock(w http.ResponseWriter, r *http.Request) {
 	s.st.Logf("", "已上锁")
 	s.ok(w)
 }
+
 
 // handleSeatRemoveBatch 批量删除选中的账号（一次重加密，最省事）。
 // 会先查链上 fLGNS 余额：还有钱的不让删，避免把资产锁死在一个不在本地文件里的地址。

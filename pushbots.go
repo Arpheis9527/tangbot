@@ -1,6 +1,6 @@
 package main
 
-// 机器人推送：DeBox / Telegram。用于服务器定时任务通知和面板里的“测试推送”。
+// 机器人推送：DeBox / Telegram。用于服务器定时任务通知。
 
 import (
 	"bytes"

@@ -1,7 +1,7 @@
 {
- "versionCode": 101,
- "versionName": "0.2.0",
- "url": "https://github.com/Arpheis9527/tangbot/releases/download/v0.2.0/TangBot-v0.2.0-android.apk",
- "sha256": "53bc8c69ec4c8ee517f3295426f10673a20f37c5c17c08e397a8df1093353b1f",
- "notes": "TangBot v0.2.0：新增服务器操作面板、DeBox/Telegram 推送与机器人创建教程。"
+  "versionCode": 102,
+  "versionName": "0.2.1",
+  "url": "https://github.com/Arpheis9527/tangbot/releases/download/v0.2.1/TangBot-v0.2.1-android.apk",
+  "sha256": "150fdc5f99476c98c0a89ed994d7c171b40de1c4ab9e4dc74a98ecbc47f33fd0",
+  "notes": "TangBot v0.2.1（本地版）：服务器面板已拆分为独立程序。"
 }
