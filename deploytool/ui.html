@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>TangBot 一键部署</title>
+<style>
+  :root{
+    --bg:#05070a; --panel:#0b0e13; --line:#1a1f27; --ink:#e9edf1;
+    --dim:#98a0aa; --faint:#6f7680; --lime:#c8ff45; --red:#ff7a6a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:
+      radial-gradient(900px 500px at 80% -10%, rgba(128,103,255,.10), transparent 60%),
+      radial-gradient(700px 400px at 0% 110%, rgba(200,255,69,.05), transparent 60%), var(--bg);
+    color:var(--ink);font:14px/1.6 "Segoe UI",system-ui,sans-serif;}
+  header{height:54px;display:flex;align-items:center;gap:12px;padding:0 22px;
+    border-bottom:1px solid var(--line);background:rgba(5,7,10,.85);position:sticky;top:0;}
+  .brand{font:700 13px/1 ui-monospace,Consolas,monospace;letter-spacing:.22em;color:var(--lime)}
+  .sub{color:var(--faint);font-size:12px}
+  main{max-width:1040px;margin:0 auto;padding:22px}
+  .panel{background:linear-gradient(180deg,#0c1016,#090c11);border:1px solid var(--line);
+    border-radius:2px;padding:18px 20px;margin-bottom:16px;position:relative;}
+  .panel::before{content:"";position:absolute;left:-1px;top:-1px;width:10px;height:10px;
+    border-left:1px solid var(--lime);border-top:1px solid var(--lime);opacity:.55;}
+  h2{font:700 12px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.18em;color:#9aa2ac;
+    margin:0 0 14px;display:flex;align-items:center;gap:8px;text-transform:uppercase;}
+  h2::before{content:"";width:2px;height:12px;background:var(--lime);}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+  label{display:block;font:600 10px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.1em;
+    color:#6f7680;margin-bottom:6px;text-transform:uppercase}
+  input[type=text],input[type=password]{width:100%;background:#06080b;border:1px solid #1d232c;
+    color:var(--ink);border-radius:2px;padding:10px 12px;font-size:14px;outline:none}
+  input:focus{border-color:rgba(200,255,69,.55);box-shadow:0 0 0 1px rgba(200,255,69,.18)}
+  .full{grid-column:1/-1}
+  .ops{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  button{background:#0d1117;border:1px solid #232a34;color:#cfd4da;border-radius:2px;
+    padding:10px 16px;font:600 13px/1 "Segoe UI",sans-serif;cursor:pointer}
+  button:hover:not(:disabled){border-color:#3a434f;color:#fff}
+  button.go{border-color:rgba(200,255,69,.5);color:var(--lime);background:#0c1117}
+  button.go:hover:not(:disabled){background:rgba(200,255,69,.1)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .check{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:#b7bdc6}
+  .check input{width:auto}
+  pre{background:#04060a;border:1px solid var(--line);border-radius:2px;padding:12px;
+    font:12px/1.6 ui-monospace,Consolas,monospace;color:#c3c9d1;max-height:340px;overflow:auto;margin:0}
+  .muted{color:var(--faint);font-size:12px}
+  .err{color:var(--red)}
+  .ok{color:var(--lime)}
+  .row{display:flex;gap:16px;flex-wrap:wrap}
+  .row > div{flex:1;min-width:260px}
+</style>
+</head>
+<body>
+<header>
+  <span class="brand">TANGBOT</span>
+  <span class="sub">一键部署 · 服务器全自动代打</span>
+</header>
+<main>
+  <section class="panel">
+    <h2>服务器</h2>
+    <div class="grid">
+      <div><label>IP 地址</label><input id="host" placeholder="例如 1.2.3.4" autocomplete="off"></div>
+      <div><label>登录用户</label><input id="user" value="root" autocomplete="off"></div>
+      <div><label>root 密码（只在内存，不保存）</label><input id="password" type="password" autocomplete="new-password"></div>
+      <div><label>解锁口令（加密钱包密码）</label><input id="unlock" type="password" autocomplete="new-password"></div>
+      <div><label>每天开跑时间（UTC+8）</label><input id="at" value="01:00"></div>
+      <div><label>账号组</label><input value="main" disabled></div>
+      <div class="full"><label>加密后的 keys.json</label><input id="vault" type="file" accept=".json"></div>
+      <div class="full"><label>可选：keys.json.settings.json</label><input id="settings" type="file" accept=".json"></div>
+      <div><label>可选：Telegram Bot Token</label><input id="tgToken" type="password" autocomplete="new-password"></div>
+      <div><label>可选：Telegram Chat ID</label><input id="tgChat" placeholder="例如 123456789"></div>
+    </div>
+    <label class="check" style="color:#ffb3a8"><input id="risk" type="checkbox"> 我已知晓：主号密钥会上服务器，服务器被入侵等于该账号组资产全部损失</label>
+    <label class="check"><input id="disablePw" type="checkbox" checked> 装好公钥后关闭 SSH 密码登录（建议，先确认公钥能登）</label>
+    <div class="ops">
+      <button id="probe">只检测（不改任何东西）</button>
+      <button id="install" class="go">开始部署</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>部署后操作</h2>
+    <div class="ops">
+      <button data-action="status">查看状态</button>
+      <button data-action="start">启动</button>
+      <button data-action="stop">停止</button>
+      <button data-action="restart">重启</button>
+      <button data-action="update">更新程序</button>
+      <button data-action="harvest" class="go">归集收益</button>
+      <button data-action="daily">立即跑一次</button>
+      <button data-action="logs">看日志</button>
+      <button data-action="url">登录链接</button>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <div><label>状态</label><pre id="status">未连接</pre></div>
+      <div><label>输出</label><pre id="log">等待操作…</pre></div>
+    </div>
+  </section>
+</main>
+<script>
+const TOKEN = new URLSearchParams(location.search).get("t") || "";
+const $ = (id) => document.getElementById(id);
+const logEl = $("log"), statusEl = $("status");
+function log(s, cls) {
+  const line = document.createElement("div");
+  if (cls) line.className = cls;
+  line.textContent = s;
+  logEl.appendChild(line);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+async function api(path, body) {
+  const res = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Token": TOKEN },
+    body: JSON.stringify(body),
+  });
+  return res.json();
+}
+function fileB64(input) {
+  return new Promise((resolve) => {
+    const f = input.files && input.files[0];
+    if (!f) return resolve("");
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(",")[1] || "");
+    r.readAsDataURL(f);
+  });
+}
+function conn() {
+  return { host: $("host").value.trim(), user: $("user").value.trim() || "root" };
+}
+$("probe").onclick = async () => {
+  logEl.innerHTML = "";
+  log("检测中…");
+  const res = await api("/api/probe", { ...conn(), password: $("password").value });
+  if (res.error) return log(res.error, "err");
+  for (const s of res.steps || []) log(`${s.ok ? "✔" : "✘"} ${s.name}: ${s.out || ""}`, s.ok ? "" : "err");
+};
+$("install").onclick = async () => {
+  if (!confirm("即将上传程序并在服务器安装 systemd 服务，确认开始？")) return;
+  logEl.innerHTML = "";
+  log("读取本地文件…");
+  const vaultB64 = await fileB64($("vault"));
+  const settingsB64 = await fileB64($("settings"));
+  if (!$("risk").checked) return log("请先勾选风险确认", "err");
+  if (!vaultB64) return log("请选择加密后的 keys.json", "err");
+  if (!$("unlock").value) return log("请填解锁口令（就是钱包密码）", "err");
+  log("开始部署，可能需要 30–90 秒…");
+  $("install").disabled = true;
+  try {
+    const res = await fetch("/api/install", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Token": TOKEN },
+      body: JSON.stringify({
+        ...conn(),
+        password: $("password").value,
+        unlock: $("unlock").value,
+        vaultB64, settingsB64,
+        at: $("at").value.trim() || "01:00",
+        disablePassword: $("disablePw").checked,
+        tgToken: $("tgToken").value.trim(),
+        tgChat: $("tgChat").value.trim(),
+      }),
+    });
+    const reader = res.body.getReader();
+    const dec = new TextDecoder();
+    let buf = "";
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, i).trim();
+        buf = buf.slice(i + 1);
+        if (!line) continue;
+        let msg;
+        try { msg = JSON.parse(line); } catch { continue; }
+        if (msg.log) log(msg.log);
+        if (msg.done) {
+          for (const s of msg.steps || []) log(`${s.ok ? "✔" : "✘"} ${s.name}: ${s.out || ""}`, s.ok ? "" : "err");
+          if (msg.error) log("失败：" + msg.error, "err");
+          else log("部署完成。", "ok");
+        }
+      }
+    }
+  } catch (e) {
+    log("部署中断：" + e.message, "err");
+  } finally {
+    $("install").disabled = false;
+  }
+};
+document.querySelectorAll("[data-action]").forEach((b) => {
+  b.onclick = async () => {
+    const action = b.dataset.action;
+    if (action === "harvest" && !$("unlock").value) return log("填了解锁口令才能归集", "err");
+    logEl.innerHTML = "";
+    log("执行 " + action + " …");
+    if (action === "status") {
+      const st = await api("/api/status", conn());
+      if (st.error) return log(st.error, "err");
+      statusEl.textContent = (st.out || "") + (st.check ? "\n\n" + st.check : "");
+      if (st.logs) log(st.logs);
+      return;
+    }
+    const res = await api("/api/action", { ...conn(), action, password: $("unlock").value });
+    if (res.error) log(res.error, "err");
+    if (res.out) log(res.out);
+    if (action === "status") statusEl.textContent = res.out || res.error || "";
+    if (action === "harvest" && !res.error) log("归集完成（耗时可能较长，看服务器日志确认结果）", "ok");
+  };
+});
+$("status").parentElement.querySelector("pre");
+(async () => {
+  const info = await fetch("/api/keyinfo", { headers: { "X-Token": TOKEN } }).then(r => r.json());
+  if (info.public) log("本机部署公钥：" + info.public.slice(0, 60) + "…\n保存位置：" + info.path);
+})();
+</script>
+</body>
+</html>

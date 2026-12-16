@@ -1,0 +1,13 @@
+﻿{
+    "versionName":  "0.1.0",
+    "sha256":  "af11f61b0d6b88685839b56026aa975dd38affbe7a6dcc6222a34271f4141665",
+    "versionCode":  100,
+    "changes":  [
+                    {
+                        "kind":  "发布",
+                        "text":  "首个公开版本：合约槽位留空，小号只绑主号；合入 FunBot/DreamBot 基础与交易兜底功能。"
+                    }
+                ],
+    "url":  "https://github.com/Arpheis9527/tangbot/releases/download/v0.1.0/TangBot.exe",
+    "notes":  "TangBot v0.1.0"
+}

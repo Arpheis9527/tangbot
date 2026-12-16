@@ -1,0 +1,19 @@
+﻿{
+    "intel":  {
+                  "sha256":  "8890ddf91f406ec9cd5c9b8ee8691d0b2b99db79097c37da3ead70c5a0123698",
+                  "url":  "https://github.com/Arpheis9527/tangbot/releases/download/v0.1.0/TangBot-mac-amd64"
+              },
+    "versionName":  "0.1.0",
+    "arm":  {
+                "sha256":  "d7f03e58ad898fa26893e9f2717a00936ecece665e34eb4ee6c7d278b87a48f9",
+                "url":  "https://github.com/Arpheis9527/tangbot/releases/download/v0.1.0/TangBot-mac-arm64"
+            },
+    "versionCode":  100,
+    "changes":  [
+                    {
+                        "kind":  "发布",
+                        "text":  "首个公开版本。"
+                    }
+                ],
+    "notes":  "TangBot v0.1.0"
+}
