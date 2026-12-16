@@ -1,7 +1,7 @@
 {
-  "versionCode": 104,
-  "versionName": "0.2.3",
-  "url": "https://github.com/Arpheis9527/tangbot/releases/download/v0.2.3/TangBot-v0.2.3-android.apk",
-  "sha256": "fe7cbfbf88aab7b6bb86aa57f159e4b029c9199bd6808dff10abd78aa2526609",
-  "notes": "TangBot v0.2.3（本地版）：修复广播失败后待确认记录释放，补充历史回归测试。"
+  "versionCode": 105,
+  "versionName": "0.2.4",
+  "url": "https://github.com/Arpheis9527/tangbot/releases/download/v0.2.4/TangBot-v0.2.4-android.apk",
+  "sha256": "0813e5b4e372904a4fabb4857543c9670316547269051007e7c444d7ddf0fade",
+  "notes": "TangBot v0.2.4（本地版）：恢复公共 RPC 批量上限，补充回归测试。"
 }

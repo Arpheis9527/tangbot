@@ -6,12 +6,12 @@
 
 > **服务器面板是独立程序**：远程服务器管理与部署不在本地 TangBot 内，见 [tangbot-serverpanel](https://github.com/Arpheis9527/tangbot-serverpanel)。本地版只保留本地“开始/设置”功能。
 
-当前版本：**v0.2.3**（修复广播失败后待确认记录不释放的问题；Windows 命令行修复程序纳入构建；补齐多项历史回归测试）。
+当前版本：**v0.2.4**（修复公共 RPC 批量请求超限；继续保留广播失败修复、CLI、安全监控和多平台构建）。
 
 ## 下载
 
 - GitHub Releases：<https://github.com/Arpheis9527/tangbot/releases/latest>
-- 主程序产物：`TangBot.exe`（Windows）、`TangBot-cli.exe`（Windows 命令行修复程序）、`TangBot-mac-amd64` / `TangBot-mac-arm64`（macOS Intel / Apple 芯片）、`tangbot-linux-amd64`（服务器）、`TangBot-v0.2.3-android.apk`（安卓）。
+- 主程序产物：`TangBot.exe`（Windows）、`TangBot-cli.exe`（Windows 命令行修复程序）、`TangBot-mac-amd64` / `TangBot-mac-arm64`（macOS Intel / Apple 芯片）、`tangbot-linux-amd64`（服务器）、`TangBot-v0.2.4-android.apk`（安卓）。
 - Windows 命令行修复程序：`TangBot-cli.exe`（控制台子系统；和 GUI 共用同一份源码、同一版本号）。
 - 安全监控产物：`TangBotMonitor.exe`、`TangBotMonitor-mac-amd64` / `TangBotMonitor-mac-arm64`、`tangbot-monitor-linux-amd64`；配置见 [monitor/README.md](monitor/README.md)。
 

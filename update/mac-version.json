@@ -1,19 +1,15 @@
 {
-  "versionCode": 104,
-  "versionName": "0.2.3",
-  "notes": "TangBot v0.2.3（本地版）：修复广播失败后待确认记录未释放；Windows CLI 纳入构建；补齐历史回归测试",
+  "versionCode": 105,
+  "versionName": "0.2.4",
+  "notes": "TangBot v0.2.4（本地版）：恢复公共 RPC 批量上限（readBatch 10、委托查询每批 ≤10 请求）",
   "changes": [
     {
       "kind": "修复",
-      "text": "交易广播失败后立即把待确认 journal 标记为 broadcast-failed，解除对下一笔交易的拦截（对齐 DreamBot v1.0.9）。"
-    },
-    {
-      "kind": "新增",
-      "text": "Windows 控制台修复程序 TangBot-cli.exe 正式纳入构建和发布；与 GUI 同源码、同版本，用于终端修复/改密/删号等命令。"
+      "text": "恢复公共 RPC 批量请求上限：readBatch 每批最多 10 个请求，delegationState 带 nonce 时每批 5 个账号（≤10 请求），避免公共节点因批量过大返回 400（对齐 DreamBot，旧错 #16）。"
     },
     {
       "kind": "其他",
-      "text": "补充历史回归测试：主号未绑定只提示、gas 价 floor/cap、单笔 gas 上限、静态资源 no-store、广播失败释放待确认记录。"
+      "text": "补充回归测试：RecoverPending 先查回执/已消费 nonce 不重发、委托状态查询批量不超过 10。"
     },
     {
       "kind": "注意",
@@ -21,11 +17,11 @@
     }
   ],
   "intel": {
-    "url": "https://github.com/Arpheis9527/tangbot/releases/download/v0.2.3/TangBot-mac-amd64",
-    "sha256": "1cc479adae1a0ee66961e7cdffdde14b00f1b40e60d02d3dfd2af108585ea6bd"
+    "url": "https://github.com/Arpheis9527/tangbot/releases/download/v0.2.4/TangBot-mac-amd64",
+    "sha256": "223d8ea4cca1df37b858eaaa8600eacc52c209d88fcfda8dc9b007f01a7f9cc7"
   },
   "arm": {
-    "url": "https://github.com/Arpheis9527/tangbot/releases/download/v0.2.3/TangBot-mac-arm64",
-    "sha256": "eff855b4f3528b5a7fdefc16b501a9a45d6d104e52f1e2376ae726b00adfc17c"
+    "url": "https://github.com/Arpheis9527/tangbot/releases/download/v0.2.4/TangBot-mac-arm64",
+    "sha256": "6a68663b82bd163d21996d70949b270d018bc8ca4d23eda74792061b9697b9eb"
   }
 }
