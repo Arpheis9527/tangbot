@@ -6,12 +6,13 @@
 
 > **服务器面板是独立程序**：远程服务器管理与部署不在本地 TangBot 内，见 [tangbot-serverpanel](https://github.com/Arpheis9527/tangbot-serverpanel)。本地版只保留本地“开始/设置”功能。
 
-当前版本：**v0.2.1**（移除误合入的服务器面板；保留服务器端的 DeBox/Telegram 通知支持）。
+当前版本：**v0.2.2**（服务器面板保持独立；新增账号组转移、修复批量删除界面、补充只读安全监控）。
 
 ## 下载
 
 - GitHub Releases：<https://github.com/Arpheis9527/tangbot/releases/latest>
-- 产物：`TangBot.exe`（Windows）、`TangBot-mac-amd64` / `TangBot-mac-arm64`（macOS Intel / Apple 芯片）、`tangbot-linux-amd64`（服务器）、`TangBot-v0.2.1-android.apk`（安卓）。
+- 主程序产物：`TangBot.exe`（Windows）、`TangBot-mac-amd64` / `TangBot-mac-arm64`（macOS Intel / Apple 芯片）、`tangbot-linux-amd64`（服务器）、`TangBot-v0.2.2-android.apk`（安卓）。
+- 安全监控产物：`TangBotMonitor.exe`、`TangBotMonitor-mac-amd64` / `TangBotMonitor-mac-arm64`、`tangbot-monitor-linux-amd64`；配置见 [monitor/README.md](monitor/README.md)。
 
 ## 硬规则（写在代码里，不是提示）
 

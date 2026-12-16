@@ -1,7 +1,7 @@
 {
-  "versionCode": 102,
-  "versionName": "0.2.1",
-  "url": "https://github.com/Arpheis9527/tangbot/releases/download/v0.2.1/TangBot-v0.2.1-android.apk",
-  "sha256": "150fdc5f99476c98c0a89ed994d7c171b40de1c4ab9e4dc74a98ecbc47f33fd0",
-  "notes": "TangBot v0.2.1（本地版）：服务器面板已拆分为独立程序。"
+  "versionCode": 103,
+  "versionName": "0.2.2",
+  "url": "https://github.com/Arpheis9527/tangbot/releases/download/v0.2.2/TangBot-v0.2.2-android.apk",
+  "sha256": "de24af892e243dc82dbd8092188dcbe1ac9f9941e79e7d254e961641288ddf08",
+  "notes": "TangBot v0.2.2（本地版）：新增账号组转移、批量删除界面修复；安全监控是独立进程 TangBotMonitor。"
 }
