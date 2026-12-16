@@ -764,6 +764,7 @@ function render() {
   $("btnDelegateAll").disabled = prepBusy || !seats.length;
   $("btnRoster").disabled = prepBusy || !selectedSetupAddresses($("cbMasterPlays").checked).length;
   $("btnRosterAll").disabled = prepBusy || !seats.length;
+  if ($("btnSeatTransfer")) $("btnSeatTransfer").disabled = prepBusy;
   document.querySelectorAll("#delegateSelection button, #delegateSelection input").forEach((el) => { el.disabled = prepBusy; });
   setHTML("seatRows", seats
     .map((s, i) => {
@@ -1199,6 +1200,39 @@ function wire() {
   $("btnRoster").onclick = (e) => addToRoster(e.target, false);
   $("btnRosterAll").onclick = (e) => addToRoster(e.target, true);
   $("btnPrepare").onclick = (e) => { const addresses = selectedSetupAddresses($("cbMasterPlays").checked); if (!addresses.length) return alert("请选择要绑定上级授权的账号"); act(e.target, "/api/prepare", { addresses }); };
+  if ($("btnSeatTransfer")) {
+    $("btnSeatTransfer").onclick = async () => {
+      const master = (V.master || "").toLowerCase();
+      const addresses = selectedSetupAddresses(true).filter((a) => a.toLowerCase() !== master);
+      if (!addresses.length) return alert("请先勾选要转移的队员账号（主号不能转移）");
+      const others = (groupsCache || []).filter((g) => g !== currentGroupName);
+      const hint = others.length ? "现有其他组：" + others.join("、") : "还没有其他组，填一个新组名会自动创建";
+      const toGroup = prompt(`把选中的 ${addresses.length} 个账号转移到哪个组？\n\n${hint}`, others[0] || "");
+      if (!toGroup || !toGroup.trim()) return;
+      const target = toGroup.trim();
+      if (target === currentGroupName) return alert("目标组不能是当前组");
+      if (!(await appConfirm(
+        `确认把 ${addresses.length} 个账号转移到「${target}」？\n\n` +
+        "· 只移动本机密钥文件；链上名册、7702 委托、账户资产都留在原地址\n" +
+        "· 目标组里已有同地址的会自动跳过\n" +
+        "· 转移后当前组里不再显示这些号，可切到目标组继续操作",
+      ))) return;
+      const pw = await askPassword("输入当前组密码（用于解密要转移的账号）", "继续");
+      if (!pw) return;
+      const toPw = await askPassword(`输入目标组「${target}」的密码（新组就填要设置的新密码）`, "继续");
+      if (!toPw) return;
+      try {
+        const r = await api("/api/seat/transfer", { addresses, toGroup: target, password: pw, toPassword: toPw });
+        setupPicked.clear();
+        V = await api("/api/state");
+        await loadGroups();
+        render();
+        alert(`已转移 ${r.added.length} 个账号到「${r.group}」`);
+      } catch (e) {
+        alert("转移失败：" + (e.message || e));
+      }
+    };
+  }
 
   for (const id of ["segRounds"]) {
     $(id).addEventListener("click", (ev) => {
