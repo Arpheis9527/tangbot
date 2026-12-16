@@ -764,6 +764,7 @@ function render() {
   $("btnDelegateAll").disabled = prepBusy || !seats.length;
   $("btnRoster").disabled = prepBusy || !selectedSetupAddresses($("cbMasterPlays").checked).length;
   $("btnRosterAll").disabled = prepBusy || !seats.length;
+  if ($("btnDeletePicked")) $("btnDeletePicked").disabled = prepBusy;
   if ($("btnSeatTransfer")) $("btnSeatTransfer").disabled = prepBusy;
   document.querySelectorAll("#delegateSelection button, #delegateSelection input").forEach((el) => { el.disabled = prepBusy; });
   setHTML("seatRows", seats
@@ -1233,6 +1234,94 @@ function wire() {
       }
     };
   }
+
+  (function wireDeleteSeatsDialog() {
+    const dialog = $("deleteSeatsDialog");
+    const list = $("delSeatsList");
+    const count = $("delSeatsCount");
+    const status = $("delSeatsStatus");
+    const go = $("delSeatsGo");
+    if (!dialog || !list || !$("btnDeletePicked")) return;
+    const boxes = () => [...list.querySelectorAll("input.del-seat-pick")];
+    const selected = () => boxes().filter((b) => b.checked).map((b) => b.dataset.a);
+    const syncCount = () => {
+      if (count) count.textContent = `已选 ${selected().length} 个`;
+    };
+
+    $("btnDeletePicked").onclick = () => {
+      if (!V || V.locked) return alert("请先解锁当前账号组");
+      const seats = orderedSeats();
+      if (!seats.length) return alert("当前组没有可删除的账号");
+      const master = (V.master || "").toLowerCase();
+      list.innerHTML = seats
+        .map((s, i) => {
+          const low = String(s.address || "").toLowerCase();
+          const isMaster = s.kind === "master";
+          const checked = !isMaster && setupPicked.has(low);
+          return `<label style="display:block;cursor:pointer"><input type="checkbox" class="del-seat-pick" data-a="${esc(s.address)}" data-master="${isMaster ? "1" : "0"}"${checked ? " checked" : ""} /> ${i + 1}. ${esc(s.label || s.address)}${isMaster ? "（主号）" : ""}<span class="dim"> ${esc(s.address)}</span></label>`;
+        })
+        .join("");
+      if (status) status.textContent = "";
+      if (go) go.disabled = false;
+      syncCount();
+      dialog.showModal();
+    };
+    list.addEventListener("change", syncCount);
+    $("delSeatsAll").onclick = () => {
+      boxes().forEach((b) => { b.checked = b.dataset.master !== "1"; });
+      syncCount();
+    };
+    $("delSeatsNone").onclick = () => {
+      boxes().forEach((b) => { b.checked = false; });
+      syncCount();
+    };
+    $("delSeatsCancel").onclick = () => dialog.close();
+    dialog.addEventListener("close", () => {
+      if (status) status.textContent = "";
+    });
+    go.onclick = async () => {
+      const addresses = selected();
+      if (!addresses.length) {
+        if (status) status.textContent = "请先选中要删除的账号";
+        return;
+      }
+      const master = (V.master || "").toLowerCase();
+      const includesMaster = addresses.some((a) => a.toLowerCase() === master);
+      const sample = addresses.slice(0, 8).map((a) => short(a)).join("、") + (addresses.length > 8 ? " 等" : "");
+      if (!(await appConfirm(
+        `确认删除选中的 ${addresses.length} 个账号？\n\n${sample}\n\n` +
+        (includesMaster ? "⚠️ 选中了主号，删除后本组将没有主号。\n" : "") +
+        "· 只删除本机密钥；链上名册、7702 委托、账户资产不会自动移除\n" +
+        "· 有 fLGNS 或 DAI 余额的号会被跳过；其余账号删除\n" +
+        "· 删除前会逐个检查链上余额",
+      ))) return;
+      const pw = await askPassword("输入当前组密码（批量删除需要重新加密密钥文件）", "删除");
+      if (!pw) return;
+      go.disabled = true;
+      if (status) status.textContent = "正在检查余额并删除…";
+      try {
+        const r = await api("/api/seat/remove-batch", { addresses, password: pw });
+        setupPicked.clear();
+        V = await api("/api/state");
+        render();
+        const skipped = r.skipped || [];
+        const skipText = skipped
+          .slice(0, 6)
+          .map((x) => `${short(x.address)} 还有 ${x.balance}`)
+          .join("；");
+        dialog.close();
+        alert(
+          `已删除 ${r.removed} 个账号` +
+          (skipped.length ? `；跳过 ${skipped.length} 个（${skipText}${skipped.length > 6 ? " 等" : ""}）` : ""),
+        );
+      } catch (e) {
+        if (status) status.textContent = "删除失败：" + (e.message || e);
+        alert("批量删除失败：" + (e.message || e));
+      } finally {
+        go.disabled = false;
+      }
+    };
+  })();
 
   for (const id of ["segRounds"]) {
     $(id).addEventListener("click", (ev) => {

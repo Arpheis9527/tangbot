@@ -864,7 +864,10 @@
     <dialog id="deleteSeatsDialog">
       <form method="dialog" class="upd">
         <h3>批量删除本机账号</h3>
-        <p class="dim">主号默认不勾选；有 fLGNS 余额的号会被拦下。</p>
+        <p class="dim">
+          主号默认不勾选；有 fLGNS 或 DAI 余额的号会被跳过。只删除本机密钥，
+          链上名册、7702 委托、账户资产不会自动移除。
+        </p>
         <div class="ops">
           <button type="button" id="delSeatsAll" class="lnk">全选（不含主号）</button>
           <button type="button" id="delSeatsNone" class="lnk">清空</button>
