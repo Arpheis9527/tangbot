@@ -63,6 +63,7 @@
 - 链上：EIP-7702 委托 / 取消委托、Squad 合约部署与可信字节码校验、批量入场、归集。
 - 交易兜底：待确认交易的检查/重发、加速、撤回、撤回并重新部署；`-fix-pending`、`-force-deploy`；忙碌状态自动复位。
 - 安全：删号前检查代币与 gas 余额；绑定检查只提示不代绑；`game.json` 未填齐拒绝一切游戏写操作。
+- 安全监控（独立进程）：只读监控 FT 转出和 DAI gas 异常减少，DeBox 仅私聊 / Telegram 推送。
 - 界面：内嵌 Web 控制台（默认只监听本机），Windows 桌面窗口 / 浏览器模式 / 服务器模式。
 - 安卓：可打包 APK（本地引擎 + WebView）。
 
@@ -80,7 +81,7 @@ GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags "-s -w" -o TangBot-mac-arm6
 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o tangbot-linux-amd64 .
 ```
 
-或直接跑 `tools/build_all_targets.ps1` 一次出四个（输出到 `dist/`）。
+或直接跑 `tools/build_all_targets.ps1` 一次出四个主程序 + 四个监控程序（输出到 `dist/`）。
 
 ### 安卓
 
@@ -107,6 +108,24 @@ python tools/build_apk.py
 
 > 目前 Squad 合约的不可变量还沿用旧游戏的值，只有在拿到新 ABI 重新生成 `squad_gen.go` 后才能部署/连接；在那之前部署按钮会因 `game.json` 未填而被拒绝。
 
+## 安全监控（只读，独立程序）
+
+仓库的 `monitor/` 是从 DreamBot 移植的只读安全监控，独立运行，不修改 TangBot 的数据或配置：
+
+- 监控 `watched` 地址的 FT 代币转出（转给未知地址时提示；转给监控内地址或 `known` 中的已知地址不提示）。
+- 监控 DAI gas 异常减少：读取 DAI 余额，并用每地址 nonce 增量扣减 gas 估算；疑似转出时提示。
+- 提醒通过 **DeBox 私聊** 或 Telegram；DeBox 强制只读 `private`，任何非 private 的 chat 类型会直接跳过，不会发群。
+- FT 地址未公布时 `token` 留空，只监控 DAI gas，不猜旧币地址。
+- 需要给出 `watched` 地址名单；监控不使用私钥，也不发链上交易。
+
+构建：
+
+```powershell
+go build -trimpath -ldflags "-s -w" -o TangBotMonitor.exe ./monitor
+```
+
+详细配置、环境变量和 systemd 示例见 [monitor/README.md](monitor/README.md)。
+
 ## 自动更新
 
 客户端启动/点「检查更新」会读取本仓库 `update/` 下的清单：
@@ -124,6 +143,7 @@ python tools/build_apk.py
 public/               内嵌 Web 界面
 contracts/            Squad 合约源码
 android/              安卓工程（Java + WebView）
+monitor/              只读安全监控（独立进程、独立配置）
 tools/                构建、发布、部署辅助脚本
 cmd/                  离线工具（派生私钥、改密启动器、测试链）
 deploy/               服务器 systemd 模板与安装脚本

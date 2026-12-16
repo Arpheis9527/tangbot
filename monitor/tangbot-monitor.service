@@ -1,0 +1,16 @@
+[Unit]
+Description=TangBot read-only transfer monitor
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/tangbot-monitor
+ExecStart=/opt/tangbot-monitor/tangbot-monitor-linux-amd64 -config /opt/tangbot-monitor/config.json
+Restart=always
+RestartSec=10
+StandardOutput=append:/opt/tangbot-monitor/monitor.log
+StandardError=append:/opt/tangbot-monitor/monitor.log
+
+[Install]
+WantedBy=multi-user.target

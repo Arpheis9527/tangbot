@@ -1,0 +1,30 @@
+{
+  "rpc": [
+    "https://rpc3.anubispace.org",
+    "https://rpc2.anubispace.org",
+    "https://rpc4.anubispace.org",
+    "https://rpc.anubispace.org",
+    "https://rpc1.anubispace.org"
+  ],
+  "pollSeconds": 60,
+  "token": "",
+  "tokenSymbol": "FT",
+  "gasToken": "0x83fd06F0846d9D90B3016bF670Efe2E0B11cDe14",
+  "minToken": 0.01,
+  "minGas": 0.1,
+  "gasPerTx": 0.05,
+  "stateFile": "monitor-state.json",
+  "envFile": "/opt/tangbot/tangbot.env",
+  "notifyStart": false,
+  "explorerBase": "https://browser.anubispace.org",
+  "watched": [
+    {
+      "address": "0x1111111111111111111111111111111111111111",
+      "group": "主组",
+      "label": "主号",
+      "kind": "master"
+    }
+  ],
+  "known": [],
+  "gasPeers": []
+}
